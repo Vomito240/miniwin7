@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Windows 7</title>
+
+<link rel="manifest" href="manifest.json">
+
+<script>
+if ('serviceWorker' in navigator) {
+navigator.serviceWorker.register('service-worker.js');
+}
+</script>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(#1f5f9f,#0c3c66);
+color:white;
+overflow:hidden;
+}
+
+#login,#desktop{
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+height:100vh;
+}
+
+button{
+padding:10px;
+margin:5px;
+border:none;
+border-radius:6px;
+font-size:16px;
+}
+
+#taskbar{
+position:fixed;
+bottom:0;
+width:100%;
+background:#222;
+padding:10px;
+text-align:center;
+}
+
+.window{
+position:fixed;
+top:10%;
+left:10%;
+width:80%;
+background:white;
+color:black;
+padding:10px;
+border-radius:10px;
+box-shadow:0 0 20px rgba(0,0,0,0.5);
+}
+
+.hidden{display:none;}
+
+canvas{
+background:white;
+border:1px solid black;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+<h1>Mini Windows 7</h1>
+
+<select id="userSelect"></select>
+<input type="password" id="password" placeholder="Mot de passe">
+<button onclick="login()">Connexion</button>
+<button onclick="createUser()">Créer un compte</button>
+</div>
+
+<!-- DESKTOP -->
+<div id="desktop" class="hidden">
+<h2 id="welcome"></h2>
+
+<div id="taskbar">
+<button onclick="openGame()">🎮 Jeu</button>
+<button onclick="openPaint()">🎨 Dessin</button>
+<button onclick="openExplorer()">📂 Fichiers</button>
+<button onclick="openStore()">🛍️ Store</button>
+<button id="adminBtn" onclick="openAdmin()">👑 Admin</button>
+<button onclick="logout()">🚪 Déconnexion</button>
+</div>
+</div>
+
+<script>
+let users = JSON.parse(localStorage.getItem("users")) || {
+"Admin":{password:"1234",role:"admin"}
+};
+
+function saveUsers(){
+localStorage.setItem("users",JSON.stringify(users));
+}
+
+function updateUserList(){
+let select=document.getElementById("userSelect");
+select.innerHTML="";
+for(let u in users){
+let option=document.createElement("option");
+option.text=u;
+select.add(option);
+}
+}
+updateUserList();
+
+function login(){
+let user=document.getElementById("userSelect").value;
+let pass=document.getElementById("password").value;
+
+if(users[user] && users[user].password===pass){
+document.getElementById("login").classList.add("hidden");
+document.getElementById("desktop").classList.remove("hidden");
+document.getElementById("welcome").innerText="Bienvenue "+user+" ("+users[user].role+")";
+
+if(users[user].role!=="admin"){
+document.getElementById("adminBtn").style.display="none";
+}else{
+document.getElementById("adminBtn").style.display="inline-block";
+}
+
+}else{
+alert("Mot de passe incorrect");
+}
+}
+
+function logout(){
+location.reload();
+}
+
+function createUser(){
+let name=prompt("Nom utilisateur");
+if(!name||users[name]) return alert("Nom invalide");
+let pass=prompt("Mot de passe");
+users[name]={password:pass,role:"user"};
+saveUsers();
+updateUserList();
+alert("Compte créé !");
+}
+
+function openWindow(title,content){
+let win=document.createElement("div");
+win.className="window";
+win.innerHTML="<h3>"+title+"</h3>"+content+"<br><button onclick='this.parentElement.remove()'>Fermer</button>";
+document.body.appendChild(win);
+}
+
+function openGame(){
+let number=Math.floor(Math.random()*10)+1;
+openWindow("Jeu","Devine un nombre entre 1 et 10 !");
+alert("Indice: nombre choisi 😉");
+}
+
+function openPaint(){
+openWindow("Paint","<canvas id='paint' width='300' height='300'></canvas>");
+let canvas=document.getElementById("paint");
+let ctx=canvas.getContext("2d");
+canvas.addEventListener("mousemove",function(e){
+if(e.buttons){
+ctx.fillRect(e.offsetX,e.offsetY,4,4);
+}
+});
+}
+
+function openExplorer(){
+openWindow("Explorateur","Système de fichiers simulé (mobile limité)");
+}
+
+function openStore(){
+openWindow("App Store","Applications disponibles :<br>Calculatrice<br>Bloc-notes<br>Mini Jeu");
+}
+
+function openAdmin(){
+let list="";
+for(let u in users){
+list+=u+" ("+users[u].role+")<br>";
+}
+openWindow("Panneau Admin",list);
+}
+</script>
+
+</body>
+</html>
+

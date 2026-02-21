@@ -1,0 +1,15 @@
+{
+"name":"Mini Windows 7",
+"short_name":"MiniWin7",
+"start_url":"index.html",
+"display":"standalone",
+"background_color":"#1f5f9f",
+"theme_color":"#1f5f9f",
+"icons":[
+{
+"src":"icon.png",
+"sizes":"192x192",
+"type":"image/png"
+}
+]
+}
